@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Calculator</title>
+    <style>
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .calculator-card {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 320px;
+        }
+        .calc-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #333;
+        }
+        input {
+            width: 60px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+            outline: none;
+        }
+        input:focus { border-color: #007bff; }
+        .result {
+            font-weight: bold;
+            width: 60px;
+            text-align: center;
+            color: #007bff;
+        }
+        
+        .error-text { color: red; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-card">
+        <h3 style="text-align: center; margin-top: 0;">Server Calculator</h3>
+        
+        <div class="calc-row">
+            <input type="number" id="add1" oninput="goiServer('add1', 'add2', 'cong', 'resAdd')"> 
+            <span>+</span> 
+            <input type="number" id="add2" oninput="goiServer('add1', 'add2', 'cong', 'resAdd')"> 
+            <span>=</span> 
+            <span class="result" id="resAdd">...</span>
+        </div>
+
+        <div class="calc-row">
+            <input type="number" id="sub1" oninput="goiServer('sub1', 'sub2', 'tru', 'resSub')"> 
+            <span>-</span> 
+            <input type="number" id="sub2" oninput="goiServer('sub1', 'sub2', 'tru', 'resSub')"> 
+            <span>=</span> 
+            <span class="result" id="resSub">...</span>
+        </div>
+
+        <div class="calc-row">
+            <input type="number" id="mul1" oninput="goiServer('mul1', 'mul2', 'nhan', 'resMul')"> 
+            <span>x</span> 
+            <input type="number" id="mul2" oninput="goiServer('mul1', 'mul2', 'nhan', 'resMul')"> 
+            <span>=</span> 
+            <span class="result" id="resMul">...</span>
+        </div>
+
+        <div class="calc-row">
+            <input type="number" id="div1" oninput="goiServer('div1', 'div2', 'chia', 'resDiv')"> 
+            <span>/</span> 
+            <input type="number" id="div2" oninput="goiServer('div1', 'div2', 'chia', 'resDiv')"> 
+            <span>=</span> 
+            <span class="result" id="resDiv">...</span>
+        </div>
+    </div>
+
+    <script>
+        async function goiServer(id1, id2, phepTinh, idRes) {
+            
+            // Lấy dữ liệu input
+            let val1 = document.getElementById(id1).value;
+            let val2 = document.getElementById(id2).value;
+            let resElement = document.getElementById(idRes);
+
+            // Điều kiện gọi server
+            if (val1 === '' || val2 === '') {
+                resElement.innerText = '...';
+                return;
+            }
+
+            try {
+                // Đường dẫn URL
+                // Ví dụ: http://localhost:3000/api/tinh-toan?a=10&b=5&phepTinh=cong
+                const url = `http://localhost:3000/api/tinh-toan?a=${val1}&b=${val2}&phepTinh=${phepTinh}`;
+
+                // Gửi yêu cầu đến server
+                const response = await fetch(url);
+                
+                // Nhận kết quả
+                const data = await response.json();
+
+                // Hiển thị kết quả
+                if (data.ketQua !== null) {
+                    resElement.innerText = data.ketQua;
+                    resElement.style.color = "#007bff";
+                } else {
+                    resElement.innerText = "Err"; 
+                    console.log(data.loiNhan);
+                    resElement.style.color = "red";
+                }
+
+            } catch (error) {
+                console.error("Lỗi kết nối:", error);
+                resElement.innerText = "Mất KN";
+            }
+        }
+    </script>
+
+</body>
+</html>
